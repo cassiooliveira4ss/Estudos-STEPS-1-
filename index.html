@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boards &amp; Beyond — Step 1 Progress Tracker</title>
+  <script id="embedded-progress-json" type="application/json">{}</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none" aria-label="Abrir menu de disciplinas">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="menu" class="lucide lucide-menu w-5 h-5"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="stethoscope" class="lucide lucide-stethoscope w-5 h-5"><path d="M11 2v2"></path><path d="M5 2v2"></path><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"></path><path d="M8 15a6 6 0 0 0 12 0v-3"></path><circle cx="20" cy="10" r="2"></circle></svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Boards &amp; Beyond — Step 1</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Acompanhamento de Videoaulas, Flashcards e Questões</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="toggle-chart-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Mostrar ou ocultar gráfico de disciplinas">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bar-chart-3" class="lucide lucide-bar-chart-3 w-4 h-4"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+          <span class="hidden sm:inline">Gráfico</span>
+        </button>
+        <button id="download-app-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition" title="Baixar arquivo HTML do app com seu progresso atual">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-down" class="lucide lucide-file-down w-4 h-4"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M12 18v-6"></path><path d="m9 15 3 3 3-3"></path></svg>
+          <span class="hidden md:inline">Baixar App</span>
+        </button>
+        <button id="export-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Exportar progresso em JSON">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+          <span class="hidden md:inline">Exportar</span>
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Importar backup JSON">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
+          <span class="hidden md:inline">Importar</span>
+          <input id="import-input" type="file" accept=".json,application/json" class="hidden">
+        </label>
+        <button id="reset-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition" title="Resetar progresso">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" class="lucide lucide-rotate-ccw w-4 h-4"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <span class="hidden md:inline">Resetar</span>
+        </button>
+        <button id="theme-btn" type="button" class="inline-flex items-center justify-center p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Alternar tema claro/escuro">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sun" id="theme-icon-sun" class="lucide lucide-sun w-4 h-4 hidden dark:block"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="moon" id="theme-icon-moon" class="lucide lucide-moon w-4 h-4 block dark:hidden"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Storage Warning Banner (shown only if persistent storage is unavailable) -->
+  <div id="storage-warning-banner" class="hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
+      <div class="flex items-start sm:items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" class="lucide lucide-info w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+        <span>
+          <strong>Aviso de visualização:</strong> nesta pré-visualização, o navegador pode limpar os dados ao atualizar a página. Para manter seu progresso salvo automaticamente, clique em <strong>Baixar App</strong> e abra o arquivo no seu navegador (ou use <strong>Exportar</strong>/<strong>Importar</strong>).
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="banner-download-btn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 transition">
+          Baixar App (.html)
+        </button>
+        <button id="dismiss-warning-btn" type="button" class="p-1 rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-200/60 dark:hover:bg-amber-900/60" aria-label="Fechar aviso">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Shell -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-6">
+    <!-- Mobile Drawer Backdrop -->
+    <div id="drawer-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 lg:hidden hidden"></div>
+
+    <!-- Sidebar: Disciplines -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-72 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r lg:border-r-0 border-slate-200 dark:border-slate-800 transform lg:translate-x-0 transition-transform duration-200 flex flex-col max-h-screen lg:max-h-[calc(100vh-6rem)] lg:sticky lg:top-20 -translate-x-full">
+      <div class="p-4 lg:p-0 lg:pb-3 flex items-center justify-between lg:hidden border-b border-slate-200 dark:border-slate-800">
+        <span class="font-bold text-sm">Disciplinas (22)</span>
+        <button id="close-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="bg-white dark:bg-slate-900 lg:rounded-2xl lg:border border-slate-200 dark:border-slate-800 p-3 flex-1 overflow-y-auto custom-scroll shadow-sm">
+        <button id="all-subjects-btn" type="button" class="w-full text-left px-3 py-2.5 rounded-xl mb-2 flex items-center justify-between transition font-medium text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="flex items-center gap-2 min-w-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers" class="lucide lucide-layers w-4 h-4 shrink-0"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg>
+            <span class="truncate">Todas as Disciplinas</span>
+          </span>
+          <span id="all-subjects-badge" class="text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0%</span>
+        </button>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2 py-1.5">
+          Matérias do Step 1
+        </div>
+        <nav id="subject-list" class="space-y-1"></nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 space-y-5">
+      <!-- KPI Cards -->
+      <section class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+        <!-- Overall -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Progresso Geral</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" class="lucide lucide-check-circle-2 w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-overall-pct" class="text-2xl font-bold">0%</span>
+            <span id="kpi-overall-count" class="text-xs text-slate-500 dark:text-slate-400">0 / 1488 checks</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+            <div id="kpi-overall-bar" class="bg-slate-800 dark:bg-slate-200 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="kpi-topics-complete" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">0 de 496 tópicos 100% concluídos</p>
+        </div>
+
+        <!-- Videos -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-blue-600 dark:text-blue-400">Videoaulas</span>
+            <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="play-circle" class="lucide lucide-play-circle w-4 h-4"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-video-pct" class="text-2xl font-bold text-blue-600 dark:text-blue-400">0%</span>
+            <span id="kpi-video-count" class="text-xs text-slate-500 dark:text-slate-400">0 / 496</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+            <div id="kpi-video-bar" class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="kpi-video-time" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">0h 0m / 150h 51m</p>
+        </div>
+
+        <!-- Flashcards -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-amber-600 dark:text-amber-400">Flashcards</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers-3" class="lucide lucide-layers-3 w-4 h-4"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"></path><path d="m6.08 14.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"></path></svg>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-flashcards-pct" class="text-2xl font-bold text-amber-600 dark:text-amber-400">0%</span>
+            <span id="kpi-flashcards-count" class="text-xs text-slate-500 dark:text-slate-400">0 / 496</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+            <div id="kpi-flashcards-bar" class="bg-amber-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Revisão ativa espaçada</p>
+        </div>
+
+        <!-- Questions -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">Questões</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clipboard-check" class="lucide lucide-clipboard-check w-4 h-4"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-questions-pct" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0%</span>
+            <span id="kpi-questions-count" class="text-xs text-slate-500 dark:text-slate-400">0 / 496</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+            <div id="kpi-questions-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Bancos de questões (UWorld / Amboss)</p>
+        </div>
+      </section>
+
+      <!-- Collapsible Chart Panel -->
+      <section id="chart-panel" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold">Progresso por Disciplina (%)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Comparativo entre Videoaulas, Flashcards e Questões</p>
+          </div>
+          <button id="close-chart-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+        <div class="relative h-80 w-full">
+          <canvas id="progress-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Search & Filter Bar -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="search-input" type="text" placeholder="Buscar tópico, subseção ou disciplina (ex: STEMI, Glycolysis, Cranial Nerves)..." class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="expand-all-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Expandir tudo
+            </button>
+            <button id="collapse-all-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Recolher tudo
+            </button>
+          </div>
+        </div>
+
+        <div id="filter-pills" class="flex flex-wrap gap-1.5">
+          <button type="button" data-filter="all" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-sm">Todos</button>
+          <button type="button" data-filter="pending" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Pendentes (0/3)</button>
+          <button type="button" data-filter="in_progress" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Em andamento</button>
+          <button type="button" data-filter="completed" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Concluídos (3/3)</button>
+          <button type="button" data-filter="missing_video" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Falta Videoaula</button>
+          <button type="button" data-filter="missing_flashcards" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Falta Flashcards</button>
+          <button type="button" data-filter="missing_questions" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Falta Questões</button>
+        </div>
+      </section>
+
+      <!-- Active View Header -->
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <h2 id="active-subject-title" class="text-lg font-bold">Todas as Disciplinas</h2>
+          <p id="active-subject-meta" class="text-xs text-slate-500 dark:text-slate-400">496 tópicos exibidos</p>
+        </div>
+      </div>
+
+      <!-- Topics Container -->
+      <section id="topics-container" class="space-y-4 pb-12"></section>
+    </main>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-triangle" class="lucide lucide-alert-triangle w-5 h-5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-base">Resetar todo o progresso?</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Esta ação apagará todos os checks marcados.</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">
+        Se quiser guardar uma cópia antes, clique em Cancelar e use o botão <strong>Exportar</strong> para baixar um backup em JSON.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Cancelar
+        </button>
+        <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 transition">
+          Sim, resetar tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg hidden">
+    <span id="toast-msg">App baixado com seu progresso salvo!</span>
+  </div>
+
+  <script>
+    const CURRICULUM_DATA = [{"id": "s0", "name": "Anesthesia", "durationLabel": "1 hour 15 minutes", "topicCount": 4, "totalMinutes": 73, "sections": [{"id": "s0_sec0", "name": "I. General Topics", "durationLabel": "1 hour 15 minutes", "topics": [{"id": "s0_sec0_t0", "name": "Inhaled Anesthetics", "minutes": 25}, {"id": "s0_sec0_t1", "name": "Intravenous Anesthetics", "minutes": 16}, {"id": "s0_sec0_t2", "name": "Local Anesthetics", "minutes": 13}, {"id": "s0_sec0_t3", "name": "Neuromuscular Blockers", "minutes": 19}]}]}, {"id": "s1", "name": "Basic Pharmacology", "durationLabel": "1 hour 26 minutes", "topicCount": 5, "totalMinutes": 87, "sections": [{"id": "s1_sec0", "name": "I. General Topics", "durationLabel": "1 hour 26 minutes", "topics": [{"id": "s1_sec0_t0", "name": "Enzymes", "minutes": 14}, {"id": "s1_sec0_t1", "name": "Enzyme Inhibitors", "minutes": 8}, {"id": "s1_sec0_t2", "name": "Dose-Response", "minutes": 21}, {"id": "s1_sec0_t3", "name": "Drug Elimination", "minutes": 17}, {"id": "s1_sec0_t4", "name": "Pharmacokinetics", "minutes": 27}]}]}, {"id": "s2", "name": "Behavioral Science", "durationLabel": "2 hour 10 minutes", "topicCount": 9, "totalMinutes": 131, "sections": [{"id": "s2_sec0", "name": "I. General Topics", "durationLabel": "2 hour 10 minutes", "topics": [{"id": "s2_sec0_t0", "name": "Ethics Principles", "minutes": 11}, {"id": "s2_sec0_t1", "name": "Informed Consent", "minutes": 17}, {"id": "s2_sec0_t2", "name": "Confidentiality", "minutes": 11}, {"id": "s2_sec0_t3", "name": "Decision-Making Capacity", "minutes": 8}, {"id": "s2_sec0_t4", "name": "Public Health", "minutes": 10}, {"id": "s2_sec0_t5", "name": "Quality and Safety", "minutes": 30}, {"id": "s2_sec0_t6", "name": "The Healthy Patient", "minutes": 13}, {"id": "s2_sec0_t7", "name": "Geriatrics", "minutes": 9}, {"id": "s2_sec0_t8", "name": "Pediatrics", "minutes": 22}]}]}, {"id": "s3", "name": "Biochemistry", "durationLabel": "9 hours 6 minutes", "topicCount": 28, "totalMinutes": 547, "sections": [{"id": "s3_sec0", "name": "I. Molecular Biochemistry", "durationLabel": "54 minutes", "topics": [{"id": "s3_sec0_t0", "name": "DNA Structure", "minutes": 13}, {"id": "s3_sec0_t1", "name": "Purine Metabolism", "minutes": 19}, {"id": "s3_sec0_t2", "name": "Pyrimidine Metabolism", "minutes": 22}]}, {"id": "s3_sec1", "name": "II. Metabolism", "durationLabel": "4 hours 12 minutes", "topics": [{"id": "s3_sec1_t0", "name": "Glucose", "minutes": 8}, {"id": "s3_sec1_t1", "name": "Glycolysis", "minutes": 31}, {"id": "s3_sec1_t2", "name": "Gluconeogenesis", "minutes": 17}, {"id": "s3_sec1_t3", "name": "Glycogen", "minutes": 21}, {"id": "s3_sec1_t4", "name": "HMP Shunt", "minutes": 14}, {"id": "s3_sec1_t5", "name": "Fructose and Galactose", "minutes": 12}, {"id": "s3_sec1_t6", "name": "Pyruvate Dehydrogenase", "minutes": 18}, {"id": "s3_sec1_t7", "name": "TCA Cycle", "minutes": 14}, {"id": "s3_sec1_t8", "name": "Electron Transport Chain", "minutes": 21}, {"id": "s3_sec1_t9", "name": "Fatty Acids", "minutes": 27}, {"id": "s3_sec1_t10", "name": "Ketone Bodies", "minutes": 8}, {"id": "s3_sec1_t11", "name": "Ethanol Metabolism", "minutes": 19}, {"id": "s3_sec1_t12", "name": "Exercise and Starvation", "minutes": 22}, {"id": "s3_sec1_t13", "name": "Inborn Errors of Metabolism", "minutes": 21}]}, {"id": "s3_sec2", "name": "III. Amino Acids", "durationLabel": "1 hour 20 minutes", "topics": [{"id": "s3_sec2_t0", "name": "Amino Acids", "minutes": 18}, {"id": "s3_sec2_t1", "name": "Phenylalanine and Tyrosine", "minutes": 25}, {"id": "s3_sec2_t2", "name": "Other Amino Acids", "minutes": 19}, {"id": "s3_sec2_t3", "name": "Ammonia", "minutes": 18}]}, {"id": "s3_sec3", "name": "IV. Vitamins", "durationLabel": "1 hour 15 minutes", "topics": [{"id": "s3_sec3_t0", "name": "B Vitamins", "minutes": 23}, {"id": "s3_sec3_t1", "name": "B12 and Folate", "minutes": 20}, {"id": "s3_sec3_t2", "name": "Other Vitamins", "minutes": 33}]}, {"id": "s3_sec4", "name": "V. Lipids", "durationLabel": "53 minutes", "topics": [{"id": "s3_sec4_t0", "name": "Lipid Metabolism", "minutes": 20}, {"id": "s3_sec4_t1", "name": "Hyperlipidemia", "minutes": 10}, {"id": "s3_sec4_t2", "name": "Lipid Drugs", "minutes": 23}]}, {"id": "s3_sec5", "name": "VI. Other Topics", "durationLabel": "31 minutes", "topics": [{"id": "s3_sec5_t0", "name": "Lysosomal Storage Diseases", "minutes": 31}]}]}, {"id": "s4", "name": "Biostats/Epi", "durationLabel": "3 hours 33 minutes", "topicCount": 12, "totalMinutes": 218, "sections": [{"id": "s4_sec0", "name": "I. Biostatistics", "durationLabel": "1 hour 1 minute", "topics": [{"id": "s4_sec0_t0", "name": "Statistics", "minutes": 18}, {"id": "s4_sec0_t1", "name": "Hypothesis Testing", "minutes": 22}, {"id": "s4_sec0_t2", "name": "Tests of Significance", "minutes": 15}, {"id": "s4_sec0_t3", "name": "Correlations", "minutes": 8}]}, {"id": "s4_sec1", "name": "II. Epidemiology", "durationLabel": "2 hour 32 minutes", "topics": [{"id": "s4_sec1_t0", "name": "Study Designs", "minutes": 19}, {"id": "s4_sec1_t1", "name": "Risk Quantification", "minutes": 20}, {"id": "s4_sec1_t2", "name": "Sensitivity and Specificity", "minutes": 21}, {"id": "s4_sec1_t3", "name": "Predictive Value", "minutes": 13}, {"id": "s4_sec1_t4", "name": "Diagnostic Tests", "minutes": 17}, {"id": "s4_sec1_t5", "name": "Bias", "minutes": 23}, {"id": "s4_sec1_t6", "name": "Clinical Trials", "minutes": 32}, {"id": "s4_sec1_t7", "name": "Evidence-based Medicine", "minutes": 10}]}]}, {"id": "s5", "name": "Cardiology", "durationLabel": "16 hours 14 minutes", "topicCount": 47, "totalMinutes": 987, "sections": [{"id": "s5_sec0", "name": "I. Anatomy and Physiology", "durationLabel": "2 hours 47 minutes", "topics": [{"id": "s5_sec0_t0", "name": "Cardiac Anatomy", "minutes": 16}, {"id": "s5_sec0_t1", "name": "Cardiac Physiology", "minutes": 28}, {"id": "s5_sec0_t2", "name": "CV Response to Exercise", "minutes": 12}, {"id": "s5_sec0_t3", "name": "Blood Flow Mechanics", "minutes": 32}, {"id": "s5_sec0_t4", "name": "Regulation of Blood Pressure", "minutes": 24}, {"id": "s5_sec0_t5", "name": "PV Loops", "minutes": 20}, {"id": "s5_sec0_t6", "name": "Wiggers’ Diagram", "minutes": 12}, {"id": "s5_sec0_t7", "name": "Venous Pressure Tracings", "minutes": 10}, {"id": "s5_sec0_t8", "name": "Starling Curve", "minutes": 19}]}, {"id": "s5_sec1", "name": "II. Cardiac Ischemia", "durationLabel": "1 hour 46 minutes", "topics": [{"id": "s5_sec1_t0", "name": "Cardiac Ischemia I", "minutes": 18}, {"id": "s5_sec1_t1", "name": "Cardiac Ischemia II", "minutes": 20}, {"id": "s5_sec1_t2", "name": "Atherosclerosis", "minutes": 17}, {"id": "s5_sec1_t3", "name": "STEMI", "minutes": 19}, {"id": "s5_sec1_t4", "name": "Unstable Angina/NSTEMI", "minutes": 10}, {"id": "s5_sec1_t5", "name": "Stable Angina", "minutes": 25}]}, {"id": "s5_sec2", "name": "III. EKGs", "durationLabel": "44 minutes", "topics": [{"id": "s5_sec2_t0", "name": "EKG Basics", "minutes": 27}, {"id": "s5_sec2_t1", "name": "High Yield EKGs", "minutes": 18}]}, {"id": "s5_sec3", "name": "IV. Arrhythmias", "durationLabel": "2 hours 33 minutes", "topics": [{"id": "s5_sec3_t0", "name": "Cardiac Action Potentials", "minutes": 21}, {"id": "s5_sec3_t1", "name": "AV and Bundle Branch Blocks", "minutes": 26}, {"id": "s5_sec3_t2", "name": "Atrial Fibrillation and Flutter", "minutes": 29}, {"id": "s5_sec3_t3", "name": "Paroxysmal supraventricular tachycardia", "minutes": 13}, {"id": "s5_sec3_t4", "name": "WPW", "minutes": 10}, {"id": "s5_sec3_t5", "name": "Antiarrhythmic Drugs I", "minutes": 22}, {"id": "s5_sec3_t6", "name": "Antiarrhythmic Drugs II", "minutes": 17}, {"id": "s5_sec3_t7", "name": "Antiarrhythmic Drugs III", "minutes": 18}]}, {"id": "s5_sec4", "name": "V. Cardiac Auscultation", "durationLabel": "50 minutes", "topics": [{"id": "s5_sec4_t0", "name": "Heart Murmurs", "minutes": 29}, {"id": "s5_sec4_t1", "name": "Heart Sounds", "minutes": 21}]}, {"id": "s5_sec5", "name": "VI. Heart Failure", "durationLabel": "1 hour 28 minutes", "topics": [{"id": "s5_sec5_t0", "name": "Heart Failure Basics", "minutes": 26}, {"id": "s5_sec5_t1", "name": "Systolic and Diastolic Heart Failure", "minutes": 21}, {"id": "s5_sec5_t2", "name": "Restrictive Cardiomyopathy", "minutes": 14}, {"id": "s5_sec5_t3", "name": "Acute Heart Failure", "minutes": 28}, {"id": "s5_sec5_t4", "name": "Chronic Heart Failure", "minutes": 25}]}, {"id": "s5_sec6", "name": "VII. The Developing Heart", "durationLabel": "1 hour 33 minutes", "topics": [{"id": "s5_sec6_t0", "name": "Cardiac Embryology", "minutes": 20}, {"id": "s5_sec6_t1", "name": "Shunts", "minutes": 24}, {"id": "s5_sec6_t2", "name": "Cyanotic Congenital Heart Disease", "minutes": 24}, {"id": "s5_sec6_t3", "name": "Coarctation of the Aorta", "minutes": 16}]}, {"id": "s5_sec7", "name": "VIII. Hypertension", "durationLabel": "1 hour 22 minutes", "topics": [{"id": "s5_sec7_t0", "name": "Hypertension", "minutes": 14}, {"id": "s5_sec7_t1", "name": "Secondary Hypertension", "minutes": 23}, {"id": "s5_sec7_t2", "name": "Antihypertensives I", "minutes": 26}, {"id": "s5_sec7_t3", "name": "Antihypertensives II", "minutes": 20}]}, {"id": "s5_sec8", "name": "IX. Other Cardiovascular Topics", "durationLabel": "2 hours 51 minutes", "topics": [{"id": "s5_sec8_t0", "name": "Valve Disease", "minutes": 38}, {"id": "s5_sec8_t1", "name": "Shock", "minutes": 26}, {"id": "s5_sec8_t2", "name": "Pericardial Disease", "minutes": 37}, {"id": "s5_sec8_t3", "name": "Aortic Disease", "minutes": 16}, {"id": "s5_sec8_t4", "name": "Cardiac Tumors", "minutes": 9}, {"id": "s5_sec8_t5", "name": "Hypertrophic Cardiomyopathy", "minutes": 23}, {"id": "s5_sec8_t6", "name": "Infective Endocarditis", "minutes": 24}]}]}, {"id": "s6", "name": "Cell Biology", "durationLabel": "3 hours 20 minutes", "topicCount": 14, "totalMinutes": 200, "sections": [{"id": "s6_sec0", "name": "I. Molecular Biology", "durationLabel": "1 hour 32 minutes", "topics": [{"id": "s6_sec0_t0", "name": "DNA Replication", "minutes": 17}, {"id": "s6_sec0_t1", "name": "DNA Mutations", "minutes": 15}, {"id": "s6_sec0_t2", "name": "DNA Repair", "minutes": 17}, {"id": "s6_sec0_t3", "name": "Transcription", "minutes": 23}, {"id": "s6_sec0_t4", "name": "Translation", "minutes": 20}]}, {"id": "s6_sec1", "name": "II. Laboratory Techniques", "durationLabel": "33 minutes", "topics": [{"id": "s6_sec1_t0", "name": "PCR", "minutes": 5}, {"id": "s6_sec1_t1", "name": "Blotting", "minutes": 8}, {"id": "s6_sec1_t2", "name": "Flow Cytometry", "minutes": 6}, {"id": "s6_sec1_t3", "name": "ELISA", "minutes": 9}, {"id": "s6_sec1_t4", "name": "Microarrays and FISH", "minutes": 5}]}, {"id": "s6_sec2", "name": "III. Cellular Biology", "durationLabel": "1 hour 15 minutes", "topics": [{"id": "s6_sec2_t0", "name": "Cell Cycle", "minutes": 14}, {"id": "s6_sec2_t1", "name": "Cell Structure", "minutes": 21}, {"id": "s6_sec2_t2", "name": "Cytoskeleton", "minutes": 15}, {"id": "s6_sec2_t3", "name": "Connective Tissue", "minutes": 25}]}]}, {"id": "s7", "name": "Dermatology", "durationLabel": "1 hours 56 minutes", "topicCount": 11, "totalMinutes": 110, "sections": [{"id": "s7_sec0", "name": "I. General Topics", "durationLabel": "2 hours 31 minutes", "topics": [{"id": "s7_sec0_t0", "name": "Skin", "minutes": 11}, {"id": "s7_sec0_t1", "name": "Epithelial Cells", "minutes": 8}, {"id": "s7_sec0_t2", "name": "Skin Disorders I", "minutes": 14}, {"id": "s7_sec0_t3", "name": "Skin Disorders II", "minutes": 8}, {"id": "s7_sec0_t4", "name": "Pigment Disorders", "minutes": 5}, {"id": "s7_sec0_t5", "name": "Vascular Lesions", "minutes": 8}, {"id": "s7_sec0_t6", "name": "Skin Infections", "minutes": 8}, {"id": "s7_sec0_t7", "name": "Blistering Disorders", "minutes": 8}, {"id": "s7_sec0_t8", "name": "Hypersensitivity Disorders", "minutes": 12}, {"id": "s7_sec0_t9", "name": "Skin Cancer", "minutes": 13}, {"id": "s7_sec0_t10", "name": "Neurocutaneous Disorders", "minutes": 15}]}]}, {"id": "s8", "name": "Endocrinology", "durationLabel": "11 hours 28 minutes", "topicCount": 30, "totalMinutes": 670, "sections": [{"id": "s8_sec0", "name": "I. Thyroid", "durationLabel": "1 hour 58 minutes", "topics": [{"id": "s8_sec0_t0", "name": "Thyroid Anatomy & Physiology", "minutes": 15}, {"id": "s8_sec0_t1", "name": "Thyroid Hormone Synthesis & Labs", "minutes": 25}, {"id": "s8_sec0_t2", "name": "Hyperthyroidism", "minutes": 34}, {"id": "s8_sec0_t3", "name": "Hypothyroidism and Thyroiditis", "minutes": 27}, {"id": "s8_sec0_t4", "name": "Thyroid Cancer", "minutes": 15}]}, {"id": "s8_sec1", "name": "II. Adrenals", "durationLabel": "2 hour 11 minutes", "topics": [{"id": "s8_sec1_t0", "name": "Adrenal Glands", "minutes": 26}, {"id": "s8_sec1_t1", "name": "Cushing's Syndrome", "minutes": 25}, {"id": "s8_sec1_t2", "name": "Adrenal Insufficiency", "minutes": 21}, {"id": "s8_sec1_t3", "name": "Hyperaldosteronism", "minutes": 20}, {"id": "s8_sec1_t4", "name": "Adrenal Tumors", "minutes": 15}, {"id": "s8_sec1_t5", "name": "Congenital Adrenal Hyperplasia", "minutes": 21}]}, {"id": "s8_sec2", "name": "III. Pancreas", "durationLabel": "2 hour 25 minutes", "topics": [{"id": "s8_sec2_t0", "name": "Insulin", "minutes": 24}, {"id": "s8_sec2_t1", "name": "Glucagon & Hypoglycemia", "minutes": 22}, {"id": "s8_sec2_t2", "name": "Type I Diabetes", "minutes": 24}, {"id": "s8_sec2_t3", "name": "Type II Diabetes", "minutes": 24}, {"id": "s8_sec2_t4", "name": "Insulin Medications", "minutes": 16}, {"id": "s8_sec2_t5", "name": "Treatment of Diabetes", "minutes": 29}]}, {"id": "s8_sec3", "name": "IV. Reproductive", "durationLabel": "2 hour 44 minutes", "topics": [{"id": "s8_sec3_t0", "name": "Reproductive Hormones", "minutes": 23}, {"id": "s8_sec3_t1", "name": "Male Reproductive Hormones", "minutes": 27}, {"id": "s8_sec3_t2", "name": "Female Reproductive Hormones", "minutes": 17}, {"id": "s8_sec3_t3", "name": "Contraceptives", "minutes": 15}, {"id": "s8_sec3_t4", "name": "Menstrual Cycle", "minutes": 23}, {"id": "s8_sec3_t5", "name": "Primary Amenorrhea", "minutes": 27}, {"id": "s8_sec3_t6", "name": "Secondary Amenorrhea", "minutes": 29}]}, {"id": "s8_sec4", "name": "V. Other Topics", "durationLabel": "2 hour 7 minutes", "topics": [{"id": "s8_sec4_t0", "name": "Pituitary Anatomy & Physiology", "minutes": 24}, {"id": "s8_sec4_t1", "name": "Pituitary Pathology", "minutes": 25}, {"id": "s8_sec4_t2", "name": "Parathyroid Glands", "minutes": 16}, {"id": "s8_sec4_t3", "name": "Parathyroid Pathology", "minutes": 30}, {"id": "s8_sec4_t4", "name": "MEN Syndromes", "minutes": 11}, {"id": "s8_sec4_t5", "name": "Signaling Pathways", "minutes": 20}]}]}, {"id": "s9", "name": "Gastroenterology", "durationLabel": "8 hours 51 minutes", "topicCount": 28, "totalMinutes": 534, "sections": [{"id": "s9_sec0", "name": "I. Anatomy", "durationLabel": "2 hours 0 minutes", "topics": [{"id": "s9_sec0_t0", "name": "Gastrointestinal Embryology", "minutes": 28}, {"id": "s9_sec0_t1", "name": "Gastrointestinal Anatomy", "minutes": 11}, {"id": "s9_sec0_t2", "name": "Gastrointestinal Blood Supply", "minutes": 18}, {"id": "s9_sec0_t3", "name": "Gastrointestinal Tract", "minutes": 19}, {"id": "s9_sec0_t4", "name": "Liver, Gallbladder, and Pancreas", "minutes": 12}, {"id": "s9_sec0_t5", "name": "Salivary Glands", "minutes": 14}, {"id": "s9_sec0_t6", "name": "Hernias", "minutes": 19}]}, {"id": "s9_sec1", "name": "II. GI Physiology", "durationLabel": "1 hour 37 minutes", "topics": [{"id": "s9_sec1_t0", "name": "Bile", "minutes": 17}, {"id": "s9_sec1_t1", "name": "Bilirubin", "minutes": 29}, {"id": "s9_sec1_t2", "name": "Gastrointestinal Secretions", "minutes": 12}, {"id": "s9_sec1_t3", "name": "Gastrointestinal Hormones", "minutes": 24}, {"id": "s9_sec1_t4", "name": "Exocrine Pancreas", "minutes": 15}]}, {"id": "s9_sec2", "name": "III. Clinical Gastroenterology", "durationLabel": "5 hours 14 minutes", "topics": [{"id": "s9_sec2_t0", "name": "Esophageal Disorders", "minutes": 23}, {"id": "s9_sec2_t1", "name": "Liver Disease", "minutes": 22}, {"id": "s9_sec2_t2", "name": "Cirrhosis", "minutes": 23}, {"id": "s9_sec2_t3", "name": "Liver Tumors", "minutes": 10}, {"id": "s9_sec2_t4", "name": "Wilson’s Disease and Hemochromatosis", "minutes": 15}, {"id": "s9_sec2_t5", "name": "Gallstones", "minutes": 20}, {"id": "s9_sec2_t6", "name": "Biliary Disorders", "minutes": 14}, {"id": "s9_sec2_t7", "name": "Gastric Disorders", "minutes": 32}, {"id": "s9_sec2_t8", "name": "Malabsorption", "minutes": 28}, {"id": "s9_sec2_t9", "name": "Acute Pancreatitis", "minutes": 22}, {"id": "s9_sec2_t10", "name": "Chronic Pancreatitis & Pancreatic Cancer", "minutes": 11}, {"id": "s9_sec2_t11", "name": "Intestinal Disorders", "minutes": 23}, {"id": "s9_sec2_t12", "name": "Inflammatory Bowel Disease", "minutes": 20}, {"id": "s9_sec2_t13", "name": "Colon Cancer", "minutes": 24}, {"id": "s9_sec2_t14", "name": "Carcinoid Tumors", "minutes": 7}, {"id": "s9_sec2_t15", "name": "Gastrointestinal Pharmacology", "minutes": 22}]}]}, {"id": "s10", "name": "Genetics", "durationLabel": "2 hours 26 minutes", "topicCount": 12, "totalMinutes": 146, "sections": [{"id": "s10_sec0", "name": "I. Genetic Concepts", "durationLabel": "1 hour 28 minutes", "topics": [{"id": "s10_sec0_t0", "name": "Genetic Principles", "minutes": 24}, {"id": "s10_sec0_t1", "name": "Gene Mapping", "minutes": 12}, {"id": "s10_sec0_t2", "name": "Meiosis", "minutes": 16}, {"id": "s10_sec0_t3", "name": "Hardy-Weinberg Law", "minutes": 12}, {"id": "s10_sec0_t4", "name": "Pedigrees", "minutes": 18}, {"id": "s10_sec0_t5", "name": "Imprinting", "minutes": 6}]}, {"id": "s10_sec1", "name": "II. Genetic Disorders", "durationLabel": "58 minutes", "topics": [{"id": "s10_sec1_t0", "name": "Down Syndrome", "minutes": 14}, {"id": "s10_sec1_t1", "name": "Trisomies", "minutes": 7}, {"id": "s10_sec1_t2", "name": "Muscular Dystrophy", "minutes": 9}, {"id": "s10_sec1_t3", "name": "Trinucleotide Repeat Disorders", "minutes": 10}, {"id": "s10_sec1_t4", "name": "Deletion Syndromes", "minutes": 5}, {"id": "s10_sec1_t5", "name": "Turner and Klinefelter Syndromes", "minutes": 13}]}]}, {"id": "s11", "name": "Hematology", "durationLabel": "10 hours 17 minutes", "topicCount": 32, "totalMinutes": 605, "sections": [{"id": "s11_sec0", "name": "I. Hemostasis", "durationLabel": "3 hours 3 minutes", "topics": [{"id": "s11_sec0_t0", "name": "Coagulation I", "minutes": 24}, {"id": "s11_sec0_t1", "name": "Coagulation II", "minutes": 20}, {"id": "s11_sec0_t2", "name": "Platelets", "minutes": 21}, {"id": "s11_sec0_t3", "name": "Hypercoagulable States", "minutes": 17}, {"id": "s11_sec0_t4", "name": "Coagulopathies", "minutes": 17}, {"id": "s11_sec0_t5", "name": "Platelet Disorders", "minutes": 17}, {"id": "s11_sec0_t6", "name": "Thrombotic Microangiopathy", "minutes": 18}, {"id": "s11_sec0_t7", "name": "Antiplatelets", "minutes": 18}, {"id": "s11_sec0_t8", "name": "Anticoagulants", "minutes": 28}]}, {"id": "s11_sec1", "name": "II. Red Blood Cells", "durationLabel": "3 hours 42 minutes", "topics": [{"id": "s11_sec1_t0", "name": "Hemolysis Basics", "minutes": 21}, {"id": "s11_sec1_t1", "name": "Extrinsic Hemolysis", "minutes": 17}, {"id": "s11_sec1_t2", "name": "Intrinsic Hemolysis", "minutes": 24}, {"id": "s11_sec1_t3", "name": "Microcytic Anemias I", "minutes": 22}, {"id": "s11_sec1_t4", "name": "Microcytic Anemias II", "minutes": 17}, {"id": "s11_sec1_t5", "name": "Alpha Thalassemias", "minutes": 19}, {"id": "s11_sec1_t6", "name": "Beta Thalassemias", "minutes": 17}, {"id": "s11_sec1_t7", "name": "Sickle Cell Disease", "minutes": 23}, {"id": "s11_sec1_t8", "name": "Other Anemias", "minutes": 23}, {"id": "s11_sec1_t9", "name": "Blood Groups", "minutes": 21}, {"id": "s11_sec1_t10", "name": "Porphyrias", "minutes": 14}]}, {"id": "s11_sec2", "name": "III. White Blood Cells", "durationLabel": "2 hour 16 minutes", "topics": [{"id": "s11_sec2_t0", "name": "Acute Leukemias", "minutes": 20}, {"id": "s11_sec2_t1", "name": "Chronic Leukemias", "minutes": 18}, {"id": "s11_sec2_t2", "name": "Hodgkin Lymphoma", "minutes": 12}, {"id": "s11_sec2_t3", "name": "Non-Hodgkin Lymphoma", "minutes": 24}, {"id": "s11_sec2_t4", "name": "Plasma Cell Disorders", "minutes": 22}, {"id": "s11_sec2_t5", "name": "Amyloidosis", "minutes": 16}, {"id": "s11_sec2_t6", "name": "Myeloproliferative Disorders", "minutes": 22}]}, {"id": "s11_sec3", "name": "IV. Cancer Drugs", "durationLabel": "1 hour 15 minutes", "topics": [{"id": "s11_sec3_t0", "name": "Antimetabolites", "minutes": 19}, {"id": "s11_sec3_t1", "name": "Alkylating and Platinum Agents", "minutes": 11}, {"id": "s11_sec3_t2", "name": "Antitumor Antibiotics and Topoisomerase Drugs", "minutes": 11}, {"id": "s11_sec3_t3", "name": "Microtubule Inhibitors", "minutes": 11}, {"id": "s11_sec3_t4", "name": "Other Cancer Drugs", "minutes": 21}]}]}, {"id": "s12", "name": "Immunology", "durationLabel": "6 hours 1 minute", "topicCount": 19, "totalMinutes": 364, "sections": [{"id": "s12_sec0", "name": "I. Basic Immunology", "durationLabel": "2 hours 12 minutes", "topics": [{"id": "s12_sec0_t0", "name": "Innate Immunity", "minutes": 36}, {"id": "s12_sec0_t1", "name": "T-cells", "minutes": 30}, {"id": "s12_sec0_t2", "name": "B-cells", "minutes": 31}, {"id": "s12_sec0_t3", "name": "The Complement System", "minutes": 21}, {"id": "s12_sec0_t4", "name": "Lymph Nodes and Spleen", "minutes": 16}]}, {"id": "s12_sec1", "name": "II. Clinical Immunology", "durationLabel": "1 hour 14 minutes", "topics": [{"id": "s12_sec1_t0", "name": "Hypersensitivity", "minutes": 21}, {"id": "s12_sec1_t1", "name": "Transplants", "minutes": 16}, {"id": "s12_sec1_t2", "name": "Immune Deficiency Syndromes", "minutes": 36}]}, {"id": "s12_sec2", "name": "III. Pharmacology", "durationLabel": "35 minutes", "topics": [{"id": "s12_sec2_t0", "name": "Glucocorticoids and NSAIDs", "minutes": 15}, {"id": "s12_sec2_t1", "name": "Immunosuppressive Drugs", "minutes": 20}]}, {"id": "s12_sec3", "name": "IV. Autoimmune Disorders", "durationLabel": "1 hour 32 minutes", "topics": [{"id": "s12_sec3_t0", "name": "Systemic Lupus Erythematosus", "minutes": 15}, {"id": "s12_sec3_t1", "name": "Rheumatoid Arthritis", "minutes": 17}, {"id": "s12_sec3_t2", "name": "Scleroderma", "minutes": 10}, {"id": "s12_sec3_t3", "name": "Sjogren’s Syndrome", "minutes": 10}, {"id": "s12_sec3_t4", "name": "Vasculitis", "minutes": 25}, {"id": "s12_sec3_t5", "name": "Seronegative Spondyloarthritis", "minutes": 15}]}, {"id": "s12_sec4", "name": "V. Inflammatory Disorders", "durationLabel": "28 minutes", "topics": [{"id": "s12_sec4_t0", "name": "Gout", "minutes": 14}, {"id": "s12_sec4_t1", "name": "Gout Drugs", "minutes": 9}, {"id": "s12_sec4_t2", "name": "CPPD", "minutes": 7}]}]}, {"id": "s13", "name": "Infectious Disease", "durationLabel": "11 hours 39 minutes", "topicCount": 36, "totalMinutes": 695, "sections": [{"id": "s13_sec0", "name": "I. Basics of Microbiology", "durationLabel": "2 hours 2 minutes", "topics": [{"id": "s13_sec0_t0", "name": "Bacteria", "minutes": 22}, {"id": "s13_sec0_t1", "name": "Shapes and Stains", "minutes": 12}, {"id": "s13_sec0_t2", "name": "Bacterial Culture", "minutes": 15}, {"id": "s13_sec0_t3", "name": "Special Growth Requirements", "minutes": 10}, {"id": "s13_sec0_t4", "name": "Virulence", "minutes": 29}, {"id": "s13_sec0_t5", "name": "Growth and Genetics", "minutes": 16}, {"id": "s13_sec0_t6", "name": "Bacterial Identification", "minutes": 17}]}, {"id": "s13_sec1", "name": "II. Bacteria", "durationLabel": "2 hours 45 minutes", "topics": [{"id": "s13_sec1_t0", "name": "Staphylococci", "minutes": 18}, {"id": "s13_sec1_t1", "name": "Streptococci", "minutes": 21}, {"id": "s13_sec1_t2", "name": "Other Gram Positives", "minutes": 25}, {"id": "s13_sec1_t3", "name": "Gram Negative Rods", "minutes": 30}, {"id": "s13_sec1_t4", "name": "Other Gram Negatives", "minutes": 27}, {"id": "s13_sec1_t5", "name": "Spirochetes", "minutes": 15}, {"id": "s13_sec1_t6", "name": "Zoonotic Infections", "minutes": 16}, {"id": "s13_sec1_t7", "name": "Mycobacteria", "minutes": 11}]}, {"id": "s13_sec2", "name": "III. Antibiotics", "durationLabel": "1 hour 31 minutes", "topics": [{"id": "s13_sec2_t0", "name": "Penicillins", "minutes": 23}, {"id": "s13_sec2_t1", "name": "Beta Lactams", "minutes": 17}, {"id": "s13_sec2_t2", "name": "Sulfonamides", "minutes": 14}, {"id": "s13_sec2_t3", "name": "Protein Synthesis Inhibitors", "minutes": 21}, {"id": "s13_sec2_t4", "name": "Other Antibiotics", "minutes": 16}]}, {"id": "s13_sec3", "name": "IV. Fungi", "durationLabel": "1 hour 5 minutes", "topics": [{"id": "s13_sec3_t0", "name": "Fungal Pneumonias", "minutes": 16}, {"id": "s13_sec3_t1", "name": "Fungal Skin Infections", "minutes": 10}, {"id": "s13_sec3_t2", "name": "Opportunistic Fungal Infections", "minutes": 24}, {"id": "s13_sec3_t3", "name": "Antifungal Drugs", "minutes": 14}]}, {"id": "s13_sec4", "name": "V. Parasites and Helminths", "durationLabel": "1 hour 11 minutes", "topics": [{"id": "s13_sec4_t0", "name": "Malaria", "minutes": 14}, {"id": "s13_sec4_t1", "name": "Protozoa", "minutes": 29}, {"id": "s13_sec4_t2", "name": "Helminths", "minutes": 29}]}, {"id": "s13_sec5", "name": "VI. Viruses", "durationLabel": "3 hours", "topics": [{"id": "s13_sec5_t0", "name": "Virus Structures", "minutes": 18}, {"id": "s13_sec5_t1", "name": "DNA Viruses", "minutes": 18}, {"id": "s13_sec5_t2", "name": "Herpes Viruses", "minutes": 24}, {"id": "s13_sec5_t3", "name": "RNA Viruses", "minutes": 43}, {"id": "s13_sec5_t4", "name": "Viral Hepatitis", "minutes": 26}, {"id": "s13_sec5_t5", "name": "HIV", "minutes": 19}, {"id": "s13_sec5_t6", "name": "HIV CNS Infections", "minutes": 5}, {"id": "s13_sec5_t7", "name": "HIV Drugs", "minutes": 16}, {"id": "s13_sec5_t8", "name": "Antiviral Drugs", "minutes": 15}]}]}, {"id": "s14", "name": "Musculoskeletal", "durationLabel": "6 hours 9 minutes", "topicCount": 20, "totalMinutes": 347, "sections": [{"id": "s14_sec0", "name": "I. Anatomy and Orthopedics", "durationLabel": "2 hours 25 minutes", "topics": [{"id": "s14_sec0_t0", "name": "Knee", "minutes": 24}, {"id": "s14_sec0_t1", "name": "Shoulder and Elbow", "minutes": 18}, {"id": "s14_sec0_t2", "name": "Brachial Plexus", "minutes": 19}, {"id": "s14_sec0_t3", "name": "Wrist", "minutes": 15}, {"id": "s14_sec0_t4", "name": "Hand", "minutes": 18}, {"id": "s14_sec0_t5", "name": "Lumbosacral Plexus", "minutes": 19}, {"id": "s14_sec0_t6", "name": "Lumbar Radiculopathy", "minutes": 13}, {"id": "s14_sec0_t7", "name": "Hip", "minutes": 15}]}, {"id": "s14_sec1", "name": "II. Cell Biology", "durationLabel": "1 hour 21 minutes", "topics": [{"id": "s14_sec1_t0", "name": "Skeletal Muscle", "minutes": 27}, {"id": "s14_sec1_t1", "name": "Cardiac Muscle", "minutes": 10}, {"id": "s14_sec1_t2", "name": "Smooth Muscle", "minutes": 21}, {"id": "s14_sec1_t3", "name": "Bone", "minutes": 21}]}, {"id": "s14_sec2", "name": "III. Pathology", "durationLabel": "2 hours 22 minutes", "topics": [{"id": "s14_sec2_t0", "name": "Bone Disorders", "minutes": 24}, {"id": "s14_sec2_t1", "name": "Osteoporosis", "minutes": 14}, {"id": "s14_sec2_t2", "name": "Osteoporosis Drugs", "minutes": 12}, {"id": "s14_sec2_t3", "name": "Benign Bone Tumors", "minutes": 21}, {"id": "s14_sec2_t4", "name": "Malignent Bone Tumors", "minutes": 10}, {"id": "s14_sec2_t5", "name": "Arthritis", "minutes": 16}, {"id": "s14_sec2_t6", "name": "Muscle Disorders", "minutes": 15}, {"id": "s14_sec2_t7", "name": "Common Musculoskeletal Conditions", "minutes": 15}]}]}, {"id": "s15", "name": "Neurology", "durationLabel": "17 hours 17 minutes", "topicCount": 50, "totalMinutes": 1017, "sections": [{"id": "s15_sec0", "name": "I. Introduction to Neurology", "durationLabel": "1 hour 43 minutes", "topics": [{"id": "s15_sec0_t0", "name": "Cells of the Nervous System", "minutes": 22}, {"id": "s15_sec0_t1", "name": "Nerve Damage", "minutes": 16}, {"id": "s15_sec0_t2", "name": "Blood Brain Barrier", "minutes": 12}, {"id": "s15_sec0_t3", "name": "Neurotransmitters", "minutes": 18}, {"id": "s15_sec0_t4", "name": "Dermatomes and Reflexes", "minutes": 18}, {"id": "s15_sec0_t5", "name": "Brain Injury", "minutes": 15}]}, {"id": "s15_sec1", "name": "II. Nervous System Structures", "durationLabel": "4 hours 53 minutes", "topics": [{"id": "s15_sec1_t0", "name": "Cerebral Cortex", "minutes": 19}, {"id": "s15_sec1_t1", "name": "Spinal Cord", "minutes": 30}, {"id": "s15_sec1_t2", "name": "Spinal Cord Syndromes", "minutes": 30}, {"id": "s15_sec1_t3", "name": "Brainstem", "minutes": 30}, {"id": "s15_sec1_t4", "name": "Rules of 4s", "minutes": 15}, {"id": "s15_sec1_t5", "name": "Cranial Nerves I", "minutes": 21}, {"id": "s15_sec1_t6", "name": "Cranial Nerves II", "minutes": 21}, {"id": "s15_sec1_t7", "name": "Auditory System", "minutes": 15}, {"id": "s15_sec1_t8", "name": "Vestibular System", "minutes": 17}, {"id": "s15_sec1_t9", "name": "Thalamus, Hypothalamus, Limbic System", "minutes": 25}, {"id": "s15_sec1_t10", "name": "Cerebellum", "minutes": 22}, {"id": "s15_sec1_t11", "name": "Basal Ganglia", "minutes": 20}, {"id": "s15_sec1_t12", "name": "Ventricles and Sinuses", "minutes": 22}]}, {"id": "s15_sec2", "name": "III. Neurovascular Disorders", "durationLabel": "2 hours 10 minutes", "topics": [{"id": "s15_sec2_t0", "name": "Cerebral Strokes", "minutes": 30}, {"id": "s15_sec2_t1", "name": "Vertebral Basilar Stroke Syndromes", "minutes": 19}, {"id": "s15_sec2_t2", "name": "Intracranial Aneurysms", "minutes": 19}, {"id": "s15_sec2_t3", "name": "Intracranial Bleeding", "minutes": 23}, {"id": "s15_sec2_t4", "name": "Herniation Syndromes", "minutes": 18}, {"id": "s15_sec2_t5", "name": "Treatment of TIA/Stroke", "minutes": 19}]}, {"id": "s15_sec3", "name": "IV. Autonomic Nervous System", "durationLabel": "2 hour 27 minutes", "topics": [{"id": "s15_sec3_t0", "name": "Autonomic Nervous System I", "minutes": 20}, {"id": "s15_sec3_t1", "name": "Autonomic Nervous System II", "minutes": 29}, {"id": "s15_sec3_t2", "name": "Autonomic Receptors", "minutes": 20}, {"id": "s15_sec3_t3", "name": "Adrenergic Drugs I", "minutes": 21}, {"id": "s15_sec3_t4", "name": "Adrenergic Drugs II", "minutes": 23}, {"id": "s15_sec3_t5", "name": "Cholinergic Drugs", "minutes": 20}, {"id": "s15_sec3_t6", "name": "Cholinergic Toxidromes", "minutes": 11}]}, {"id": "s15_sec4", "name": "VI. Other Neurology Topics", "durationLabel": "6 hours 3 minutes", "topics": [{"id": "s15_sec4_t0", "name": "Meningitis I", "minutes": 18}, {"id": "s15_sec4_t1", "name": "Meningitis II", "minutes": 21}, {"id": "s15_sec4_t2", "name": "Seizures", "minutes": 23}, {"id": "s15_sec4_t3", "name": "Anticonvulsants I", "minutes": 23}, {"id": "s15_sec4_t4", "name": "Anticonvulsants II", "minutes": 15}, {"id": "s15_sec4_t5", "name": "Neuroembryology", "minutes": 29}, {"id": "s15_sec4_t6", "name": "Delirium", "minutes": 12}, {"id": "s15_sec4_t7", "name": "Dementia", "minutes": 28}, {"id": "s15_sec4_t8", "name": "Demyelinating Disease", "minutes": 18}, {"id": "s15_sec4_t9", "name": "Multiple Sclerosis", "minutes": 20}, {"id": "s15_sec4_t10", "name": "Headaches", "minutes": 21}, {"id": "s15_sec4_t11", "name": "Adult Brain Tumors", "minutes": 17}, {"id": "s15_sec4_t12", "name": "Childhood Brain Tumors", "minutes": 17}, {"id": "s15_sec4_t13", "name": "Parkinson Disease", "minutes": 26}, {"id": "s15_sec4_t14", "name": "Movement Disorders", "minutes": 14}, {"id": "s15_sec4_t15", "name": "Sleep Physiology", "minutes": 16}, {"id": "s15_sec4_t16", "name": "Sleep Disorders", "minutes": 21}, {"id": "s15_sec4_t17", "name": "Neuromuscular Junction Disorders", "minutes": 18}]}]}, {"id": "s16", "name": "Ophthalmology", "durationLabel": "3 hours 14 minutes", "topicCount": 10, "totalMinutes": 190, "sections": [{"id": "s16_sec0", "name": "I. General Topics", "durationLabel": "2 hours 20 minutes", "topics": [{"id": "s16_sec0_t0", "name": "Eye Anatomy", "minutes": 26}, {"id": "s16_sec0_t1", "name": "Eye Disorders", "minutes": 23}, {"id": "s16_sec0_t2", "name": "Lens", "minutes": 20}, {"id": "s16_sec0_t3", "name": "Glaucoma", "minutes": 19}, {"id": "s16_sec0_t4", "name": "The Retina", "minutes": 14}, {"id": "s16_sec0_t5", "name": "Retinal Disorders I", "minutes": 13}, {"id": "s16_sec0_t6", "name": "Retinal Disorders II", "minutes": 18}, {"id": "s16_sec0_t7", "name": "Optic Nerve", "minutes": 18}, {"id": "s16_sec0_t8", "name": "Gaze Disorders", "minutes": 26}, {"id": "s16_sec0_t9", "name": "Visual Field Defects", "minutes": 13}]}]}, {"id": "s17", "name": "Pathology", "durationLabel": "3 hours 2 minutes", "topicCount": 11, "totalMinutes": 183, "sections": [{"id": "s17_sec0", "name": "I. General Topics", "durationLabel": "3 hours 2 minutes", "topics": [{"id": "s17_sec0_t0", "name": "Cellular Adaptations", "minutes": 18}, {"id": "s17_sec0_t1", "name": "Cell Injury", "minutes": 11}, {"id": "s17_sec0_t2", "name": "Free Radicals", "minutes": 18}, {"id": "s17_sec0_t3", "name": "Apoptosis", "minutes": 16}, {"id": "s17_sec0_t4", "name": "Necrosis", "minutes": 12}, {"id": "s17_sec0_t5", "name": "Inflammation Principles", "minutes": 25}, {"id": "s17_sec0_t6", "name": "Acute and Chronic Inflammation", "minutes": 17}, {"id": "s17_sec0_t7", "name": "Granulomatous Inflammation", "minutes": 9}, {"id": "s17_sec0_t8", "name": "Wound Healing and Scar", "minutes": 24}, {"id": "s17_sec0_t9", "name": "Pathologic Calcification", "minutes": 8}, {"id": "s17_sec0_t10", "name": "Neoplasia", "minutes": 25}]}]}, {"id": "s18", "name": "Psychiatry", "durationLabel": "4 hours 31 minutes", "topicCount": 21, "totalMinutes": 271, "sections": [{"id": "s18_sec0", "name": "I. Psychology", "durationLabel": "23 minutes", "topics": [{"id": "s18_sec0_t0", "name": "Conditioning and Transference", "minutes": 12}, {"id": "s18_sec0_t1", "name": "Ego Defenses", "minutes": 12}]}, {"id": "s18_sec1", "name": "II. Pathology", "durationLabel": "2 hours 40 minutes", "topics": [{"id": "s18_sec1_t0", "name": "Child Abuse and Neglect", "minutes": 9}, {"id": "s18_sec1_t1", "name": "Childhood Disorders", "minutes": 13}, {"id": "s18_sec1_t2", "name": "ADHD and Autism", "minutes": 13}, {"id": "s18_sec1_t3", "name": "Cognitive Disorders", "minutes": 12}, {"id": "s18_sec1_t4", "name": "Psychosis", "minutes": 6}, {"id": "s18_sec1_t5", "name": "Psychotic Disorders", "minutes": 13}, {"id": "s18_sec1_t6", "name": "Dissociative Disorders", "minutes": 8}, {"id": "s18_sec1_t7", "name": "Somatic and Factitious Disorders", "minutes": 9}, {"id": "s18_sec1_t8", "name": "Personality Disorders", "minutes": 14}, {"id": "s18_sec1_t9", "name": "Mood Disorders", "minutes": 21}, {"id": "s18_sec1_t10", "name": "Anxiety Disorders", "minutes": 15}, {"id": "s18_sec1_t11", "name": "Eating Disorders", "minutes": 11}]}, {"id": "s18_sec2", "name": "III. Substance Use Disorders", "durationLabel": "52 minutes", "topics": [{"id": "s18_sec2_t0", "name": "Alcohol and CNS Depressants", "minutes": 17}, {"id": "s18_sec2_t1", "name": "Opioids", "minutes": 13}, {"id": "s18_sec2_t2", "name": "Stimulants", "minutes": 13}, {"id": "s18_sec2_t3", "name": "Other Drugs", "minutes": 9}]}, {"id": "s18_sec3", "name": "IV. Pharmacology", "durationLabel": "51 minutes", "topics": [{"id": "s18_sec3_t0", "name": "Antidepressants", "minutes": 20}, {"id": "s18_sec3_t1", "name": "Lithium", "minutes": 9}, {"id": "s18_sec3_t2", "name": "Antipsychotics", "minutes": 22}]}]}, {"id": "s19", "name": "Pulmonary", "durationLabel": "10 hours 38 minutes", "topicCount": 29, "totalMinutes": 606, "sections": [{"id": "s19_sec0", "name": "I. Embryology, Anatomy and Physiology", "durationLabel": "5 hours 1 minute", "topics": [{"id": "s19_sec0_t0", "name": "Pulmonary Embryology", "minutes": 28}, {"id": "s19_sec0_t1", "name": "Pulmonary Anatomy I", "minutes": 17}, {"id": "s19_sec0_t2", "name": "Pulmonary Anatomy II", "minutes": 23}, {"id": "s19_sec0_t3", "name": "Pulmonary Physiology I", "minutes": 19}, {"id": "s19_sec0_t4", "name": "Pulmonary Physiology II", "minutes": 18}, {"id": "s19_sec0_t5", "name": "Hemoglobin", "minutes": 25}, {"id": "s19_sec0_t6", "name": "Pulmonary Circulation", "minutes": 18}, {"id": "s19_sec0_t7", "name": "Pulmonary Hypertension", "minutes": 15}, {"id": "s19_sec0_t8", "name": "Ventilation and Perfusion", "minutes": 22}, {"id": "s19_sec0_t9", "name": "Dead Space", "minutes": 23}, {"id": "s19_sec0_t10", "name": "Hypoxia", "minutes": 13}, {"id": "s19_sec0_t11", "name": "Hypoxemia", "minutes": 34}, {"id": "s19_sec0_t12", "name": "Carbon Dioxide", "minutes": 27}, {"id": "s19_sec0_t13", "name": "Lug Physical Exam", "minutes": 14}]}, {"id": "s19_sec1", "name": "II. Obstructive and Restrictive Diseases", "durationLabel": "1 hour 52 minutes", "topics": [{"id": "s19_sec1_t0", "name": "Pulmonary Function Tests", "minutes": 24}, {"id": "s19_sec1_t1", "name": "COPD", "minutes": 23}, {"id": "s19_sec1_t2", "name": "Asthma & Bronchiectasis", "minutes": 18}, {"id": "s19_sec1_t3", "name": "Restrictive Lung Disease", "minutes": 21}, {"id": "s19_sec1_t4", "name": "Treatment of COPD and Asthma", "minutes": 24}]}, {"id": "s19_sec2", "name": "III. Other Pulmonary Topics", "durationLabel": "3 hours 44 minutes", "topics": [{"id": "s19_sec2_t0", "name": "Pneumonia I", "minutes": 21}, {"id": "s19_sec2_t1", "name": "Pneumonia II", "minutes": 18}, {"id": "s19_sec2_t2", "name": "Pleural Disease", "minutes": 25}, {"id": "s19_sec2_t3", "name": "Lung Cancer", "minutes": 26}, {"id": "s19_sec2_t4", "name": "Sleep Apnea", "minutes": 13}, {"id": "s19_sec2_t5", "name": "Cystic Fibrosis", "minutes": 22}, {"id": "s19_sec2_t6", "name": "Tuberculosis", "minutes": 22}, {"id": "s19_sec2_t7", "name": "Sarcoidosis", "minutes": 11}, {"id": "s19_sec2_t8", "name": "Deep Vein Thrombosis & Pulmonary Embolism", "minutes": 32}, {"id": "s19_sec2_t9", "name": "Chest X-rays", "minutes": 10}]}]}, {"id": "s20", "name": "Renal", "durationLabel": "11 hours 2 minutes", "topicCount": 31, "totalMinutes": 634, "sections": [{"id": "s20_sec0", "name": "I. Embryology, Anatomy and Physiology", "durationLabel": "3 hours 48 minutes", "topics": [{"id": "s20_sec0_t0", "name": "Renal Anatomy", "minutes": 11}, {"id": "s20_sec0_t1", "name": "Renal Embryology", "minutes": 18}, {"id": "s20_sec0_t2", "name": "Fluid Compartments", "minutes": 25}, {"id": "s20_sec0_t3", "name": "Glomerular Filtration", "minutes": 24}, {"id": "s20_sec0_t4", "name": "Clearance", "minutes": 17}, {"id": "s20_sec0_t5", "name": "Secretion and Absorption", "minutes": 23}, {"id": "s20_sec0_t6", "name": "Proximal Tubule", "minutes": 33}, {"id": "s20_sec0_t7", "name": "Loop of Henle and Distal Tubule", "minutes": 25}, {"id": "s20_sec0_t8", "name": "Collecting Duct", "minutes": 23}, {"id": "s20_sec0_t9", "name": "Renin-Angiotensin-Aldosterone System", "minutes": 25}]}, {"id": "s20_sec1", "name": "II. Acid-Base", "durationLabel": "2 hours 24 minutes", "topics": [{"id": "s20_sec1_t0", "name": "Acid Excretion", "minutes": 20}, {"id": "s20_sec1_t1", "name": "Acid-Base Principles", "minutes": 24}, {"id": "s20_sec1_t2", "name": "Metabolic Acidosis I", "minutes": 17}, {"id": "s20_sec1_t3", "name": "Metabolic Acidosis II", "minutes": 23}, {"id": "s20_sec1_t4", "name": "Metabolic Alkalosis", "minutes": 16}, {"id": "s20_sec1_t5", "name": "Respiratory Acid Base Disorders", "minutes": 11}, {"id": "s20_sec1_t6", "name": "Renal Tubular Acidosis", "minutes": 19}]}, {"id": "s20_sec2", "name": "III. Electrolytes", "durationLabel": "1 hour 24 minutes", "topics": [{"id": "s20_sec2_t0", "name": "Hyponatremia", "minutes": 23}, {"id": "s20_sec2_t1", "name": "Diabetes Insipidus", "minutes": 16}, {"id": "s20_sec2_t2", "name": "Potassium Disorders", "minutes": 19}, {"id": "s20_sec2_t3", "name": "Calcium, Phosphate and Magnesium", "minutes": 21}]}, {"id": "s20_sec3", "name": "IV. Diseases of the Nephron", "durationLabel": "2 hours 5 minutes", "topics": [{"id": "s20_sec3_t0", "name": "Glomerular Disease Principles", "minutes": 25}, {"id": "s20_sec3_t1", "name": "Nephritic Syndrome", "minutes": 24}, {"id": "s20_sec3_t2", "name": "Nephrotic Syndrome", "minutes": 23}, {"id": "s20_sec3_t3", "name": "MPGN", "minutes": 10}, {"id": "s20_sec3_t4", "name": "Tubulointerstitial Disease", "minutes": 15}, {"id": "s20_sec3_t5", "name": "Renal Failure", "minutes": 26}]}, {"id": "s20_sec4", "name": "V. Other Renal Topics", "durationLabel": "1 hour 20 minutes", "topics": [{"id": "s20_sec4_t0", "name": "Cystic Kidney Disease", "minutes": 14}, {"id": "s20_sec4_t1", "name": "Diuretics", "minutes": 23}, {"id": "s20_sec4_t2", "name": "Kidney Stones", "minutes": 23}, {"id": "s20_sec4_t3", "name": "Renal and Bladder Tumors", "minutes": 18}]}]}, {"id": "s21", "name": "Reproductive", "durationLabel": "7 hours 17 minutes", "topicCount": 37, "totalMinutes": 436, "sections": [{"id": "s21_sec0", "name": "I. Embryology", "durationLabel": "1 hour 40 minutes", "topics": [{"id": "s21_sec0_t0", "name": "Embryonic Genes", "minutes": 12}, {"id": "s21_sec0_t1", "name": "Embryogenesis", "minutes": 8}, {"id": "s21_sec0_t2", "name": "Germ Layers", "minutes": 8}, {"id": "s21_sec0_t3", "name": "Errors in Morphogenesis", "minutes": 5}, {"id": "s21_sec0_t4", "name": "Teratogens I", "minutes": 16}, {"id": "s21_sec0_t5", "name": "Teratogens II", "minutes": 12}, {"id": "s21_sec0_t6", "name": "Pharyngeal Arches", "minutes": 14}, {"id": "s21_sec0_t7", "name": "Cleft Lip and Palate", "minutes": 3}, {"id": "s21_sec0_t8", "name": "Pharyngeal Pouches and Clefts", "minutes": 6}, {"id": "s21_sec0_t9", "name": "Genital Embryology", "minutes": 16}]}, {"id": "s21_sec1", "name": "II. Pregnancy", "durationLabel": "1 hour 53 minutes", "topics": [{"id": "s21_sec1_t0", "name": "Spermatogenesis and Oogenesis", "minutes": 12}, {"id": "s21_sec1_t1", "name": "Placenta", "minutes": 13}, {"id": "s21_sec1_t2", "name": "Twins", "minutes": 6}, {"id": "s21_sec1_t3", "name": "Pregnancy", "minutes": 14}, {"id": "s21_sec1_t4", "name": "Maternal-Fetal Disorders", "minutes": 17}, {"id": "s21_sec1_t5", "name": "Hypertension in Pregnancy", "minutes": 11}, {"id": "s21_sec1_t6", "name": "Placental Complications", "minutes": 14}, {"id": "s21_sec1_t7", "name": "Gestational Tumors", "minutes": 12}, {"id": "s21_sec1_t8", "name": "TORCH Infections", "minutes": 14}]}, {"id": "s21_sec2", "name": "III. Vagina, Cervix, Uterus", "durationLabel": "46 minutes", "topics": [{"id": "s21_sec2_t0", "name": "Vaginal Cancer", "minutes": 5}, {"id": "s21_sec2_t1", "name": "Cervical Cancer", "minutes": 9}, {"id": "s21_sec2_t2", "name": "Endometrial Disorders", "minutes": 12}, {"id": "s21_sec2_t3", "name": "Endometriosis", "minutes": 10}, {"id": "s21_sec2_t4", "name": "Endometrial Cancer", "minutes": 10}]}, {"id": "s21_sec3", "name": "IV. Ovary", "durationLabel": "35 minutes", "topics": [{"id": "s21_sec3_t0", "name": "Ovarian Cysts", "minutes": 6}, {"id": "s21_sec3_t1", "name": "Ovarian Epithelial Tumors", "minutes": 12}, {"id": "s21_sec3_t2", "name": "Ovarian Stromal Tumors", "minutes": 6}, {"id": "s21_sec3_t3", "name": "Ovarian Germ Cell Tumors", "minutes": 11}]}, {"id": "s21_sec4", "name": "V. Breast", "durationLabel": "45 minutes", "topics": [{"id": "s21_sec4_t0", "name": "Breast Tissue", "minutes": 12}, {"id": "s21_sec4_t1", "name": "Breast Disorders", "minutes": 15}, {"id": "s21_sec4_t2", "name": "Breast Carcinoma", "minutes": 17}]}, {"id": "s21_sec5", "name": "VI. Male Disorders", "durationLabel": "1 hour 3 minutes", "topics": [{"id": "s21_sec5_t0", "name": "Penile Disorders", "minutes": 18}, {"id": "s21_sec5_t1", "name": "Scrotal Disorders", "minutes": 14}, {"id": "s21_sec5_t2", "name": "Testicular Cancer", "minutes": 14}, {"id": "s21_sec5_t3", "name": "Prostate", "minutes": 16}]}, {"id": "s21_sec6", "name": "VII. Other Topics", "durationLabel": "36 minutes", "topics": [{"id": "s21_sec6_t0", "name": "Disorders of Sexual Development", "minutes": 24}, {"id": "s21_sec6_t1", "name": "Hypogonadism", "minutes": 12}]}]}];
+    const STORAGE_KEY = 'bnb_step1_tracker_v1';
+
+    let state = {
+      checks: {},
+      selectedSubject: 'ALL',
+      searchQuery: '',
+      statusFilter: 'all',
+      darkMode: false,
+      showChart: false,
+      collapsedSections: {}
+    };
+
+    let progressChart = null;
+    let toastTimer = null;
+
+    function isStoragePersistent() {
+      try {
+        const testKey = '__bnb_storage_test__';
+        localStorage.setItem(testKey, '1');
+        const ok = localStorage.getItem(testKey) === '1';
+        localStorage.removeItem(testKey);
+        // Also detect if running inside a restricted preview environment (opaque/null origin)
+        if (!ok || window.location.origin === 'null') return false;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadEmbeddedProgress() {
+      try {
+        const el = document.getElementById('embedded-progress-json');
+        if (el && el.textContent.trim()) {
+          const parsed = JSON.parse(el.textContent);
+          if (parsed && typeof parsed === 'object') {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore parse errors
+      }
+      return {};
+    }
+
+    function loadState() {
+      let loadedFromStorage = false;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.checks = parsed.checks && typeof parsed.checks === 'object' ? parsed.checks : {};
+            state.selectedSubject = parsed.selectedSubject || 'ALL';
+            state.darkMode = Boolean(parsed.darkMode);
+            state.showChart = Boolean(parsed.showChart);
+            state.collapsedSections = parsed.collapsedSections && typeof parsed.collapsedSections === 'object' ? parsed.collapsedSections : {};
+            loadedFromStorage = true;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+      if (!loadedFromStorage || Object.keys(state.checks).length === 0) {
+        const embedded = loadEmbeddedProgress();
+        if (Object.keys(embedded).length > 0) {
+          state.checks = embedded;
+          saveState();
+        }
+      }
+    }
+
+    function downloadAppWithProgress() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        const embeddedEl = clone.querySelector('#embedded-progress-json');
+        if (embeddedEl) {
+          embeddedEl.textContent = JSON.stringify(state.checks);
+        }
+        const topicsEl = clone.querySelector('#topics-container');
+        if (topicsEl) topicsEl.innerHTML = '';
+        const subjEl = clone.querySelector('#subject-list');
+        if (subjEl) subjEl.innerHTML = '';
+        const bannerEl = clone.querySelector('#storage-warning-banner');
+        if (bannerEl) bannerEl.classList.add('hidden');
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `boards-beyond-step1-tracker.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('App baixado com seu progresso salvo!');
+      } catch (e) {
+        showToast('Não foi possível gerar o arquivo HTML.');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checks: state.checks,
+          selectedSubject: state.selectedSubject,
+          darkMode: state.darkMode,
+          showChart: state.showChart,
+          collapsedSections: state.collapsedSections
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function getTopicCheck(topicId) {
+      const c = state.checks[topicId];
+      return {
+        video: Boolean(c && c.video),
+        flashcards: Boolean(c && c.flashcards),
+        questions: Boolean(c && c.questions)
+      };
+    }
+
+    function setTopicCheck(topicId, field, value) {
+      const current = getTopicCheck(topicId);
+      current[field] = Boolean(value);
+      if (!current.video && !current.flashcards && !current.questions) {
+        delete state.checks[topicId];
+      } else {
+        state.checks[topicId] = current;
+      }
+      saveState();
+    }
+
+    function formatMinutes(totalMin) {
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${h}h ${m}m`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function applyTheme() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      if (state.showChart) {
+        updateChart();
+      }
+    }
+
+    function computeStats() {
+      let totalTopics = 0;
+      let totalMinutes = 0;
+      let watchedMinutes = 0;
+      let videoDone = 0;
+      let flashcardsDone = 0;
+      let questionsDone = 0;
+      let fullyDoneTopics = 0;
+
+      const bySubject = CURRICULUM_DATA.map(subj => {
+        let sTopics = 0;
+        let sMinutes = 0;
+        let sWatchedMin = 0;
+        let sVideo = 0;
+        let sFlash = 0;
+        let sQuest = 0;
+        let sFull = 0;
+
+        subj.sections.forEach(sec => {
+          sec.topics.forEach(t => {
+            sTopics++;
+            sMinutes += t.minutes;
+            const c = getTopicCheck(t.id);
+            if (c.video) { sVideo++; sWatchedMin += t.minutes; }
+            if (c.flashcards) sFlash++;
+            if (c.questions) sQuest++;
+            if (c.video && c.flashcards && c.questions) sFull++;
+          });
+        });
+
+        totalTopics += sTopics;
+        totalMinutes += sMinutes;
+        watchedMinutes += sWatchedMin;
+        videoDone += sVideo;
+        flashcardsDone += sFlash;
+        questionsDone += sQuest;
+        fullyDoneTopics += sFull;
+
+        const totalChecks = sTopics * 3;
+        const doneChecks = sVideo + sFlash + sQuest;
+        const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+
+        return {
+          id: subj.id,
+          name: subj.name,
+          topics: sTopics,
+          videoDone: sVideo,
+          flashcardsDone: sFlash,
+          questionsDone: sQuest,
+          fullyDone: sFull,
+          pct
+        };
+      });
+
+      const totalChecks = totalTopics * 3;
+      const doneChecks = videoDone + flashcardsDone + questionsDone;
+      const overallPct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+
+      return {
+        totalTopics,
+        totalMinutes,
+        watchedMinutes,
+        videoDone,
+        flashcardsDone,
+        questionsDone,
+        fullyDoneTopics,
+        totalChecks,
+        doneChecks,
+        overallPct,
+        bySubject
+      };
+    }
+
+    function renderKPIs(stats) {
+      document.getElementById('kpi-overall-pct').textContent = `${stats.overallPct}%`;
+      document.getElementById('kpi-overall-count').textContent = `${stats.doneChecks} / ${stats.totalChecks} checks`;
+      document.getElementById('kpi-overall-bar').style.width = `${stats.overallPct}%`;
+      document.getElementById('kpi-topics-complete').textContent = `${stats.fullyDoneTopics} de ${stats.totalTopics} tópicos 100% concluídos`;
+
+      const vPct = stats.totalTopics > 0 ? Math.round((stats.videoDone / stats.totalTopics) * 100) : 0;
+      document.getElementById('kpi-video-pct').textContent = `${vPct}%`;
+      document.getElementById('kpi-video-count').textContent = `${stats.videoDone} / ${stats.totalTopics}`;
+      document.getElementById('kpi-video-bar').style.width = `${vPct}%`;
+      document.getElementById('kpi-video-time').textContent = `${formatMinutes(stats.watchedMinutes)} / ${formatMinutes(stats.totalMinutes)}`;
+
+      const fPct = stats.totalTopics > 0 ? Math.round((stats.flashcardsDone / stats.totalTopics) * 100) : 0;
+      document.getElementById('kpi-flashcards-pct').textContent = `${fPct}%`;
+      document.getElementById('kpi-flashcards-count').textContent = `${stats.flashcardsDone} / ${stats.totalTopics}`;
+      document.getElementById('kpi-flashcards-bar').style.width = `${fPct}%`;
+
+      const qPct = stats.totalTopics > 0 ? Math.round((stats.questionsDone / stats.totalTopics) * 100) : 0;
+      document.getElementById('kpi-questions-pct').textContent = `${qPct}%`;
+      document.getElementById('kpi-questions-count').textContent = `${stats.questionsDone} / ${stats.totalTopics}`;
+      document.getElementById('kpi-questions-bar').style.width = `${qPct}%`;
+    }
+
+    function renderSidebar(stats) {
+      const allBtn = document.getElementById('all-subjects-btn');
+      const allBadge = document.getElementById('all-subjects-badge');
+      const isAll = state.selectedSubject === 'ALL';
+
+      allBtn.className = `w-full text-left px-3 py-2.5 rounded-xl mb-2 flex items-center justify-between transition font-medium text-sm ${
+        isAll
+          ? 'bg-blue-600 text-white shadow-sm'
+          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+      }`;
+      allBadge.textContent = `${stats.overallPct}%`;
+      allBadge.className = `text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 ${
+        isAll
+          ? 'bg-blue-500 text-white'
+          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+      }`;
+
+      const listEl = document.getElementById('subject-list');
+      listEl.innerHTML = stats.bySubject.map(s => {
+        const active = state.selectedSubject === s.id;
+        return `
+          <button type="button" data-subject-id="${s.id}" class="subject-btn w-full text-left px-3 py-2 rounded-xl transition ${
+            active
+              ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
+          }">
+            <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+              <span class="truncate">${s.name}</span>
+              <span class="shrink-0 tabular-nums ${active ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400'}">${s.pct}%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <div class="bg-blue-600 dark:bg-blue-500 h-full rounded-full transition-all duration-300" style="width: ${s.pct}%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 flex justify-between">
+              <span>${s.fullyDone}/${s.topics} completos</span>
+              <span>V:${s.videoDone} F:${s.flashcardsDone} Q:${s.questionsDone}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFilterPills() {
+      const pills = document.querySelectorAll('.filter-pill');
+      pills.forEach(btn => {
+        const active = btn.dataset.filter === state.statusFilter;
+        btn.className = `filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+          active
+            ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+      });
+    }
+
+    function matchesFilter(topic) {
+      const c = getTopicCheck(topic.id);
+      const count = (c.video ? 1 : 0) + (c.flashcards ? 1 : 0) + (c.questions ? 1 : 0);
+
+      switch (state.statusFilter) {
+        case 'pending': return count === 0;
+        case 'in_progress': return count > 0 && count < 3;
+        case 'completed': return count === 3;
+        case 'missing_video': return !c.video;
+        case 'missing_flashcards': return !c.flashcards;
+        case 'missing_questions': return !c.questions;
+        default: return true;
+      }
+    }
+
+    function renderTopics() {
+      const container = document.getElementById('topics-container');
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const subjectsToRender = state.selectedSubject === 'ALL'
+        ? CURRICULUM_DATA
+        : CURRICULUM_DATA.filter(s => s.id === state.selectedSubject);
+
+      let displayedTopicsCount = 0;
+      let htmlParts = [];
+
+      subjectsToRender.forEach(subj => {
+        const subjMatchesQuery = query && subj.name.toLowerCase().includes(query);
+        let sectionHtmlParts = [];
+
+        subj.sections.forEach(sec => {
+          const secMatchesQuery = query && sec.name.toLowerCase().includes(query);
+          const filteredTopics = sec.topics.filter(t => {
+            if (!matchesFilter(t)) return false;
+            if (!query) return true;
+            return subjMatchesQuery || secMatchesQuery || t.name.toLowerCase().includes(query);
+          });
+
+          if (filteredTopics.length === 0) return;
+
+          displayedTopicsCount += filteredTopics.length;
+          const isCollapsed = Boolean(state.collapsedSections[sec.id]) && !query;
+
+          // Check bulk state for this section's visible topics
+          const allVideo = filteredTopics.every(t => getTopicCheck(t.id).video);
+          const allFlash = filteredTopics.every(t => getTopicCheck(t.id).flashcards);
+          const allQuest = filteredTopics.every(t => getTopicCheck(t.id).questions);
+
+          const secDoneCount = filteredTopics.filter(t => {
+            const c = getTopicCheck(t.id);
+            return c.video && c.flashcards && c.questions;
+          }).length;
+
+          const topicRows = filteredTopics.map(t => {
+            const c = getTopicCheck(t.id);
+            const doneCount = (c.video ? 1 : 0) + (c.flashcards ? 1 : 0) + (c.questions ? 1 : 0);
+            const isFull = doneCount === 3;
+
+            return `
+              <div class="px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-slate-100 dark:border-slate-800/80 ${
+                isFull ? 'bg-emerald-50/40 dark:bg-emerald-950/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
+              } transition">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${
+                    isFull ? 'bg-emerald-500' : doneCount > 0 ? 'bg-amber-400' : 'bg-slate-300 dark:bg-slate-600'
+                  }"></span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium ${isFull ? 'text-slate-700 dark:text-slate-200' : 'text-slate-800 dark:text-slate-100'}">${t.name}</div>
+                    <div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-2">
+                      <span>${t.minutes} min</span>
+                      <span>•</span>
+                      <span class="${isFull ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}">${doneCount}/3 concluído</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
+                  <button type="button" data-topic-id="${t.id}" data-field="video" class="check-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    c.video
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                  }">
+                    <span class="w-3.5 h-3.5 rounded flex items-center justify-center border ${c.video ? 'border-white bg-white/20' : 'border-slate-300 dark:border-slate-600'}">
+                      ${c.video ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                    </span>
+                    <span>Videoaula</span>
+                  </button>
+
+                  <button type="button" data-topic-id="${t.id}" data-field="flashcards" class="check-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    c.flashcards
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                  }">
+                    <span class="w-3.5 h-3.5 rounded flex items-center justify-center border ${c.flashcards ? 'border-white bg-white/20' : 'border-slate-300 dark:border-slate-600'}">
+                      ${c.flashcards ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                    </span>
+                    <span>Flashcards</span>
+                  </button>
+
+                  <button type="button" data-topic-id="${t.id}" data-field="questions" class="check-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    c.questions
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                  }">
+                    <span class="w-3.5 h-3.5 rounded flex items-center justify-center border ${c.questions ? 'border-white bg-white/20' : 'border-slate-300 dark:border-slate-600'}">
+                      ${c.questions ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                    </span>
+                    <span>Questões</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          sectionHtmlParts.push(`
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+              <div class="px-3 sm:px-4 py-3 bg-slate-50/70 dark:bg-slate-800/50 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <button type="button" data-section-id="${sec.id}" class="section-toggle-btn flex items-center gap-2 text-left min-w-0 group">
+                  <svg class="w-4 h-4 text-slate-400 transition-transform ${isCollapsed ? '-rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  <span class="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate">${sec.name}</span>
+                  <span class="text-xs text-slate-400 dark:text-slate-500 shrink-0">(${sec.durationLabel})</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium shrink-0">${secDoneCount}/${filteredTopics.length}</span>
+                </button>
+
+                <div class="flex items-center gap-1.5 text-[11px] shrink-0">
+                  <span class="text-slate-400 dark:text-slate-500 mr-1 hidden sm:inline">Marcar seção:</span>
+                  <button type="button" data-bulk-sec="${sec.id}" data-field="video" data-next="${!allVideo}" class="bulk-btn px-2 py-1 rounded-md font-medium border transition ${
+                    allVideo ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-blue-600'
+                  }">
+                    ${allVideo ? '✓ Vídeos' : '+ Vídeos'}
+                  </button>
+                  <button type="button" data-bulk-sec="${sec.id}" data-field="flashcards" data-next="${!allFlash}" class="bulk-btn px-2 py-1 rounded-md font-medium border transition ${
+                    allFlash ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-amber-600'
+                  }">
+                    ${allFlash ? '✓ Cards' : '+ Cards'}
+                  </button>
+                  <button type="button" data-bulk-sec="${sec.id}" data-field="questions" data-next="${!allQuest}" class="bulk-btn px-2 py-1 rounded-md font-medium border transition ${
+                    allQuest ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-emerald-600'
+                  }">
+                    ${allQuest ? '✓ Questões' : '+ Questões'}
+                  </button>
+                </div>
+              </div>
+              <div class="${isCollapsed ? 'hidden' : ''}">
+                ${topicRows}
+              </div>
+            </div>
+          `);
+        });
+
+        if (sectionHtmlParts.length > 0) {
+          if (state.selectedSubject === 'ALL') {
+            htmlParts.push(`
+              <div class="space-y-3">
+                <div class="flex items-center justify-between pt-2">
+                  <h3 class="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                    <span class="w-1.5 h-5 rounded-full bg-blue-600 inline-block"></span>
+                    ${subj.name}
+                  </h3>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">${subj.topicCount} tópicos • ${formatMinutes(subj.totalMinutes)}</span>
+                </div>
+                ${sectionHtmlParts.join('')}
+              </div>
+            `);
+          } else {
+            htmlParts.push(sectionHtmlParts.join(''));
+          }
+        }
+      });
+
+      const activeSubjObj = state.selectedSubject === 'ALL'
+        ? null
+        : CURRICULUM_DATA.find(s => s.id === state.selectedSubject);
+
+      document.getElementById('active-subject-title').textContent = activeSubjObj
+        ? activeSubjObj.name
+        : 'Todas as Disciplinas';
+      document.getElementById('active-subject-meta').textContent = activeSubjObj
+        ? `${displayedTopicsCount} tópicos exibidos • ${formatMinutes(activeSubjObj.totalMinutes)} no total`
+        : `${displayedTopicsCount} tópicos exibidos`;
+
+      if (htmlParts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Nenhum tópico encontrado com os filtros atuais.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tente limpar a busca ou selecionar o filtro "Todos".</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = htmlParts.join('');
+      }
+    }
+
+    function updateChart() {
+      const panel = document.getElementById('chart-panel');
+      if (!state.showChart) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const stats = computeStats();
+      const labels = stats.bySubject.map(s => s.name);
+      const videoData = stats.bySubject.map(s => s.topics ? Math.round((s.videoDone / s.topics) * 100) : 0);
+      const flashData = stats.bySubject.map(s => s.topics ? Math.round((s.flashcardsDone / s.topics) * 100) : 0);
+      const questData = stats.bySubject.map(s => s.topics ? Math.round((s.questionsDone / s.topics) * 100) : 0);
+
+      const textColor = state.darkMode ? '#cbd5e1' : '#475569';
+      const gridColor = state.darkMode ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+
+      const ctx = document.getElementById('progress-chart').getContext('2d');
+      if (progressChart) {
+        progressChart.data.labels = labels;
+        progressChart.data.datasets[0].data = videoData;
+        progressChart.data.datasets[1].data = flashData;
+        progressChart.data.datasets[2].data = questData;
+        progressChart.options.scales.x.ticks.color = textColor;
+        progressChart.options.scales.y.ticks.color = textColor;
+        progressChart.options.scales.y.grid.color = gridColor;
+        progressChart.options.plugins.legend.labels.color = textColor;
+        progressChart.update();
+        return;
+      }
+
+      progressChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Videoaulas (%)', data: videoData, backgroundColor: '#2563eb', borderRadius: 4 },
+            { label: 'Flashcards (%)', data: flashData, backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'Questões (%)', data: questData, backgroundColor: '#10b981', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: textColor, boxWidth: 12, font: { size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { size: 10 }, maxRotation: 45, minRotation: 30 },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: textColor, font: { size: 11 }, callback: v => `${v}%` },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      const stats = computeStats();
+      renderKPIs(stats);
+      renderSidebar(stats);
+      renderFilterPills();
+      renderTopics();
+      if (state.showChart) {
+        updateChart();
+      } else {
+        document.getElementById('chart-panel').classList.add('hidden');
+      }
+    }
+
+    function openDrawer() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+    }
+
+    function setupEvents() {
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+
+      document.getElementById('all-subjects-btn').addEventListener('click', () => {
+        state.selectedSubject = 'ALL';
+        saveState();
+        renderAll();
+        closeDrawer();
+      });
+
+      document.getElementById('subject-list').addEventListener('click', e => {
+        const btn = e.target.closest('.subject-btn');
+        if (!btn) return;
+        state.selectedSubject = btn.dataset.subjectId;
+        saveState();
+        renderAll();
+        closeDrawer();
+      });
+
+      document.getElementById('filter-pills').addEventListener('click', e => {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        state.statusFilter = btn.dataset.filter;
+        renderFilterPills();
+        renderTopics();
+      });
+
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      searchInput.addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        renderTopics();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderTopics();
+      });
+
+      document.getElementById('expand-all-btn').addEventListener('click', () => {
+        state.collapsedSections = {};
+        saveState();
+        renderTopics();
+      });
+
+      document.getElementById('collapse-all-btn').addEventListener('click', () => {
+        CURRICULUM_DATA.forEach(s => {
+          if (state.selectedSubject === 'ALL' || state.selectedSubject === s.id) {
+            s.sections.forEach(sec => {
+              state.collapsedSections[sec.id] = true;
+            });
+          }
+        });
+        saveState();
+        renderTopics();
+      });
+
+      document.getElementById('topics-container').addEventListener('click', e => {
+        const checkBtn = e.target.closest('.check-btn');
+        if (checkBtn) {
+          const topicId = checkBtn.dataset.topicId;
+          const field = checkBtn.dataset.field;
+          const current = getTopicCheck(topicId);
+          setTopicCheck(topicId, field, !current[field]);
+          renderAll();
+          return;
+        }
+
+        const secBtn = e.target.closest('.section-toggle-btn');
+        if (secBtn) {
+          const secId = secBtn.dataset.sectionId;
+          state.collapsedSections[secId] = !state.collapsedSections[secId];
+          saveState();
+          renderTopics();
+          return;
+        }
+
+        const bulkBtn = e.target.closest('.bulk-btn');
+        if (bulkBtn) {
+          const secId = bulkBtn.dataset.bulkSec;
+          const field = bulkBtn.dataset.field;
+          const nextVal = bulkBtn.dataset.next === 'true';
+          for (const s of CURRICULUM_DATA) {
+            const sec = s.sections.find(x => x.id === secId);
+            if (sec) {
+              sec.topics.forEach(t => setTopicCheck(t.id, field, nextVal));
+              break;
+            }
+          }
+          renderAll();
+          return;
+        }
+      });
+
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('toggle-chart-btn').addEventListener('click', () => {
+        state.showChart = !state.showChart;
+        saveState();
+        updateChart();
+      });
+
+      document.getElementById('close-chart-btn').addEventListener('click', () => {
+        state.showChart = false;
+        saveState();
+        updateChart();
+      });
+
+      document.getElementById('download-app-btn').addEventListener('click', downloadAppWithProgress);
+      document.getElementById('banner-download-btn').addEventListener('click', downloadAppWithProgress);
+      document.getElementById('dismiss-warning-btn').addEventListener('click', () => {
+        document.getElementById('storage-warning-banner').classList.add('hidden');
+      });
+
+      document.getElementById('export-btn').addEventListener('click', () => {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          checks: state.checks
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `boards-beyond-progresso-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup exportado com sucesso!');
+      });
+
+      document.getElementById('import-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && parsed.checks && typeof parsed.checks === 'object') {
+              state.checks = parsed.checks;
+              saveState();
+              renderAll();
+              showToast('Progresso importado com sucesso!');
+            } else {
+              showToast('Arquivo JSON inválido.');
+            }
+          } catch (err) {
+            showToast('Erro ao ler arquivo JSON.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        state.checks = {};
+        saveState();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        renderAll();
+        showToast('Progresso resetado.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      setupEvents();
+      renderAll();
+      if (!isStoragePersistent()) {
+        document.getElementById('storage-warning-banner').classList.remove('hidden');
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+
+
+      </body></html>
